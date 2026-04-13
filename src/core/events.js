@@ -51,19 +51,34 @@ const EventsMixin = (Base = class {}) =>
     }
 
     /**
-     * 觸發事件
+     * 觸發事件，支援 async handler
      * @param {string} event
      * @param {...any} args
-     * @returns {this}
+     * @returns {Promise<void>}
      */
-    emit(event, ...args) {
-      if (!this.#listeners[event]) return this;
+    async emit(event, ...args) {
+      if (!this.#listeners[event]) return;
       const listeners = [...this.#listeners[event]];
-      listeners.forEach(({ handler, once }) => {
-        handler(...args);
-        if (once) this.off(event, handler);
+      await Promise.all(
+        listeners.map(({ handler, once }) => {
+          if (once) this.off(event, handler);
+          return handler(...args);
+        })
+      );
+    }
+
+    /**
+     * 等待事件觸發一次，回傳 Promise
+     * @param {string} event
+     * @returns {Promise<any>}
+     *
+     * @example
+     * await neko.waitFor('ready')
+     */
+    waitFor(event) {
+      return new Promise((resolve) => {
+        this.once(event, (...args) => resolve(args.length <= 1 ? args[0] : args));
       });
-      return this;
     }
 
     /**
