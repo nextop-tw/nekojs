@@ -11,16 +11,24 @@ class Neko extends EventsMixin() {
   #aliases = {};
 
   /**
-   * 註冊短名稱對應路徑
-   * @param {string} name
-   * @param {string} path
+   * 註冊短名稱對應路徑，支援單一或物件批次設定
+   * @param {string|Record<string,string>} name
+   * @param {string} [path]
    * @returns {this}
    *
    * @example
    * neko.alias('ajax', 'src/modules/ajax.js')
+   * neko.alias({
+   *   ajax: 'src/modules/ajax.js',
+   *   form: 'src/components/form.js',
+   * })
    */
   alias(name, path) {
-    this.#aliases[name] = path;
+    if (typeof name === 'object' && name !== null) {
+      Object.assign(this.#aliases, name);
+    } else {
+      this.#aliases[name] = path;
+    }
     return this;
   }
 
