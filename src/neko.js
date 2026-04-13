@@ -42,24 +42,35 @@ class Neko extends EventsMixin() {
   }
 
   /**
-   * 載入一或多個資源（短名稱、路徑、CSS）
+   * 載入一或多個資源（短名稱、逗號字串、陣列、路徑）
    * @param {string|string[]} urls
-   * @param {{ type?: 'module'|'classic'|'css' }} [options]
+   * @param {Function|object} [callbackOrOptions]
    * @returns {Promise<any|any[]>}
    *
    * @example
    * neko.use('ajax').then((_ajax) => { ... })
-   * neko.use('src/modules/ajax.js').then((_ajax) => { ... })
+   * neko.use('ajax,form').then((_ajax, _form) => { ... })  // 逗號字串
    * neko.use(['ajax', 'style.css']).then(([_ajax]) => { ... })
+   * neko.use('ajax,form', function(_ajax, _form) { ... })  // callback 風格
    */
-  async use(urls, options = {}) {
-    if (Array.isArray(urls)) {
-      const resolved = urls.map((url) => this.#resolve(url));
-      const mods = await loader.load(resolved, options);
-      return mods.map((m) => m?.default ?? m);
-    }
-    const mod = await loader.load(this.#resolve(urls), options);
-    return mod?.default ?? mod;
+  async use(urls, callbackOrOptions = {}) {
+    const callback = typeof callbackOrOptions === 'function' ? callbackOrOptions : null;
+    const options  = typeof callbackOrOptions === 'object'   ? callbackOrOptions : {};
+
+    // 統一轉成陣列
+    const list = Array.isArray(urls)
+      ? urls
+      : String(urls).split(',').map((s) => s.trim()).filter(Boolean);
+
+    const isSingle = !Array.isArray(urls) && list.length === 1;
+
+    const resolved = list.map((url) => this.#resolve(url));
+    const mods     = await loader.load(resolved, options);
+    const results  = mods.map((m) => m?.default ?? m);
+
+    if (callback) callback(...results);
+
+    return isSingle ? results[0] : results;
   }
 
   /**
