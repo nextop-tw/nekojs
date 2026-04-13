@@ -51,20 +51,29 @@ const EventsMixin = (Base = class {}) =>
     }
 
     /**
-     * 觸發事件，支援 async handler
+     * 依序觸發事件，支援 async handler
+     * - handler return false → 停止，resolve false
+     * - handler return true / 無回傳 / 其他值 → 繼續，resolve true
+     * - handler throw / reject → reject，.catch() 接住
+     *
      * @param {string} event
      * @param {...any} args
-     * @returns {Promise<void>}
+     * @returns {Promise<boolean>}
+     *
+     * @example
+     * neko.emit('beforeSubmit', data)
+     *   .then((ok) => { if (!ok) return; ... })
+     *   .catch((e) => { ... })
      */
     async emit(event, ...args) {
-      if (!this.#listeners[event]) return;
+      if (!this.#listeners[event]) return true;
       const listeners = [...this.#listeners[event]];
-      await Promise.all(
-        listeners.map(({ handler, once }) => {
-          if (once) this.off(event, handler);
-          return handler(...args);
-        })
-      );
+      for (const { handler, once } of listeners) {
+        if (once) this.off(event, handler);
+        const result = await handler(...args);
+        if (result === false) return false;
+      }
+      return true;
     }
 
     /**
