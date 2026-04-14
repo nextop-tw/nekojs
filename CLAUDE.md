@@ -36,16 +36,12 @@ neko.register('ajax', ajaxInstance)
 - `src/neko.js` — 主單例，支援 `use()`, `on()`, `register()`, `alias()`（含逗號字串、callback 風格、物件批次設定）
 - `src/core/events.js` — EventsMixin，含 fired 狀態（晚訂閱也能收到已觸發事件）
 - `src/core/loader.js` — 動態載入 JS / CSS
-- `src/utils/ajax.js` — Ajax 工具（從 modules/ 移至 utils/）
+- `src/utils/ajax.js` — Ajax 工具
 - `src/utils/queue.js` — Queue 工具
-- `src/modules/form.js` — Form 資料服務層
-- `src/components/dialog.js` — Dialog UI 元件
-- `src/components/form.js` — Form UI 元件（含 ajax 提交、事件）
-- `src/vue3/index.js` — Vue 3 plugin 入口，註冊 `v-neko-form`
-- `src/vue3/directives/form.js` — `v-neko-form` directive，將 Form 綁定到 DOM
-
+- `src/utils/mask.js` — 容器遮罩工具
+- `src/utils/loading.js` — 全頁／容器 loading，支援具名自訂 HTML
+- `src/utils/transition.js` — 頁面轉場（fade / loading screen），自動攔截連結
+- `src/components/dialog.js` — Dialog UI 元件（SweetAlert2 / iziToast）
+- `src/components/form.js` — Form UI 元件（含 ajax 提交、事件、data-notify、data-next）
 - `src/elements/neko.js` — `<neko-el data-import="...">` 純 DOM Custom Element
 - `src/elements/neko-vue3.js` — `<neko-vue3 data-import="...">` Vue 3 響應式 Custom Element
-
-### 待完成
-- `src/vue3/composables/` — 尚未建立，計畫新增 Vue 3 composable 封裝
