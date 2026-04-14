@@ -26,6 +26,7 @@
   - [Transition](#transition)
   - [URL](#url)
   - [Browser](#browser)
+  - [Drop](#drop)
 - [Prototypes](#prototypes)
   - [String](#string)
   - [Array](#array)
@@ -911,6 +912,73 @@ if (browser.name === 'safari') {
   // Safari 特定相容處理
 }
 ```
+
+---
+
+### Drop
+
+拖放目標區，處理外部元素拖入容器、落在特定節點上的互動。
+
+與 Uploader 的拖曳不同：Uploader 是拖檔案上傳，Drop 是拖 DOM / 資料落點觸發業務邏輯（如看板卡片移欄、拖曳分類）。
+
+```js
+import Drop from './src/utils/drop.js'
+
+const drop = new Drop('#kanban')
+
+// 自訂目標節點（預設抓最近的 [data-drop-node]）
+drop.setFinder((target) => target.closest('[data-column]'))
+
+// 是否允許放入（return false → 加 drag-over-disabled class）
+drop.on('node.over', (node) => {
+  if (node.dataset.locked) return false
+})
+
+// 放入後處理
+drop.on('drop', (node, payload) => {
+  console.log('落入節點：', node)
+  console.log('payload：', payload)  // 來自 dataTransfer 的 JSON
+})
+
+drop.on('cleanup', () => { })
+```
+
+#### 拖曳來源端設定 payload
+
+```js
+el.addEventListener('dragstart', (e) => {
+  e.dataTransfer.setData('payload', JSON.stringify({ id: 1, title: 'Task A' }))
+})
+```
+
+#### HTML 範例
+
+```html
+<!-- 目標區 -->
+<div id="kanban">
+  <div data-drop-node data-column="todo">待辦</div>
+  <div data-drop-node data-column="done">完成</div>
+</div>
+
+<!-- 拖曳來源 -->
+<div draggable="true" class="card">Task A</div>
+```
+
+#### CSS 配合
+
+```css
+[data-drop-node].drag-over          { outline: 2px solid blue; }
+[data-drop-node].drag-over-disabled { outline: 2px solid red; opacity: .5; }
+```
+
+#### 方法 / 事件
+
+| | 說明 |
+|---|---|
+| `setFinder(fn)` | 自訂目標節點，`fn(target)` 回傳節點或 `null` |
+| `on('node.over', (node) => {})` | 游標進入節點，return false 標記為不可放入 |
+| `on('drop', (node, payload) => {})` | 放入事件，payload 為 JSON 解析結果 |
+| `on('cleanup', () => {})` | drop 後清理（非同步，drop 完成後觸發） |
 
 ---
 

@@ -58,3 +58,4 @@ neko.register('ajax', ajaxInstance)
 - `src/components/rows.js` — Rows 動態新增 / 刪除列（template 渲染、欄位自動命名、計數）
 - `src/utils/timer.js` — Timer 倒數計時（tick / stop / pause / resume，format 格式化）
 - `src/utils/uploader.js` — Uploader 檔案上傳（點擊 / 拖曳、圖片預覽、即時 AJAX、preload）
+- `src/utils/drop.js` — Drop 拖放目標區（setFinder、node.over、drop + payload）
