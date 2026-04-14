@@ -5,6 +5,7 @@
 
 import EventsMixin from './core/events.js';
 import loader from './core/loader.js';
+import browser from './utils/browser.js';
 
 class Neko extends EventsMixin() {
   #modules = {};
@@ -104,5 +105,6 @@ class Neko extends EventsMixin() {
 }
 
 const neko = new Neko();
+neko.register('browser', browser);
 
 export default neko;
