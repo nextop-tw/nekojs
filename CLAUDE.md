@@ -12,7 +12,10 @@ src/
 │   ├── events.js     # EventsMixin
 │   └── loader.js     # 動態載入 JS / CSS
 ├── modules/          # 資料 / 服務層（ajax...）
-└── components/       # UI 元件層（form...）
+├── components/       # UI 元件層（form...）
+└── elements/         # Custom Elements（Web Components）
+    ├── neko.js       # <neko-el data-import="..."> 純 DOM
+    └── neko-vue3.js  # <neko-vue3 data-import="..."> Vue 3 響應式
 ```
 
 ## API
@@ -40,6 +43,9 @@ neko.register('ajax', ajaxInstance)
 - `src/components/form.js` — Form UI 元件（含 ajax 提交、事件）
 - `src/vue3/index.js` — Vue 3 plugin 入口，註冊 `v-neko-form`
 - `src/vue3/directives/form.js` — `v-neko-form` directive，將 Form 綁定到 DOM
+
+- `src/elements/neko.js` — `<neko-el data-import="...">` 純 DOM Custom Element
+- `src/elements/neko-vue3.js` — `<neko-vue3 data-import="...">` Vue 3 響應式 Custom Element
 
 ### 待完成
 - `src/vue3/composables/` — 尚未建立，計畫新增 Vue 3 composable 封裝
