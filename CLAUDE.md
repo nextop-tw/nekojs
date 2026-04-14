@@ -48,6 +48,7 @@ neko.register('ajax', ajaxInstance)
 - `src/components/table.js` — Table 資料表元件（server/client 模式、分頁、排序、搜尋）
 - `src/utils/sortable.js` — Sortable 拖曳排序（SortableJS CDN、事件攔截、AJAX 回寫）
 - `src/utils/url.js` — NekoURL（繼承 URL，setParams / go）
+- `src/utils/browser.js` — 瀏覽器 / 裝置偵測（isMobile / isIOS / device / name）
 - `src/prototypes/string.js` — String.format / toJSON / toNumber / ucfirst
 - `src/prototypes/array.js` — Array.shuffle
 - `src/prototypes/number.js` — Number.between

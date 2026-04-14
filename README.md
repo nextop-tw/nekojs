@@ -22,6 +22,7 @@
   - [Loading](#loading)
   - [Transition](#transition)
   - [URL](#url)
+  - [Browser](#browser)
 - [Prototypes](#prototypes)
   - [String](#string)
   - [Array](#array)
@@ -662,6 +663,39 @@ const url = new NekoURL('/search?page=1')
 url.searchParams.get('page')   // '1'
 url.pathname                   // '/search'
 url.toString()                 // 'https://mysite.com/search?page=1'
+```
+
+---
+
+### Browser
+
+瀏覽器與裝置偵測工具，以 `navigator.userAgent` 為基礎。
+
+```js
+import browser from './src/utils/browser.js'
+
+browser.isMobile    // true / false（手機）
+browser.isTablet    // true / false（平板）
+browser.isIOS       // true / false
+browser.isAndroid   // true / false
+browser.isIPad      // true / false
+browser.isIPhone    // true / false
+browser.isTouch     // true / false（支援觸控）
+browser.device      // 'mobile' | 'tablet' | 'desktop'
+browser.name        // 'chrome' | 'firefox' | 'safari' | 'edge' | 'opera' | 'unknown'
+browser.userAgent   // navigator.userAgent 原始字串
+```
+
+```js
+// 依裝置類型顯示不同 UI
+if (browser.isMobile) {
+  document.body.classList.add('is-mobile')
+}
+
+// 依瀏覽器條件處理
+if (browser.name === 'safari') {
+  // Safari 特定相容處理
+}
 ```
 
 ---
