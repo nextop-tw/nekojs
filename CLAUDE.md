@@ -45,3 +45,14 @@ neko.register('ajax', ajaxInstance)
 - `src/components/form.js` — Form UI 元件（含 ajax 提交、事件、data-notify、data-next）
 - `src/elements/neko.js` — `<neko-el data-import="...">` 純 DOM Custom Element
 - `src/elements/neko-vue3.js` — `<neko-vue3 data-import="...">` Vue 3 響應式 Custom Element
+- `src/components/table.js` — Table 資料表元件（server/client 模式、分頁、排序、搜尋）
+- `src/utils/sortable.js` — Sortable 拖曳排序（SortableJS CDN、事件攔截、AJAX 回寫）
+- `src/utils/url.js` — NekoURL（繼承 URL，setParams / go）
+- `src/prototypes/string.js` — String.format / toJSON / toNumber / ucfirst
+- `src/prototypes/array.js` — Array.shuffle
+- `src/prototypes/number.js` — Number.between
+- `src/prototypes/element.js` — Element.fill / toFormData / toObject
+- `src/prototypes/formdata.js` — FormData.fromObject / toObject / isFormData
+
+### 待辦
+- `src/components/rows.js` — 動態新增 / 刪除列（可與 Sortable 整合）

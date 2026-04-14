@@ -12,10 +12,12 @@
   - [neko-vue3](#neko-vue3)
 - [Components](#components)
   - [Form](#form)
+  - [Table](#table)
   - [Dialog](#dialog)
 - [Utils](#utils)
   - [Ajax](#ajax)
   - [Queue](#queue)
+  - [Sortable](#sortable)
   - [Mask](#mask)
   - [Loading](#loading)
   - [Transition](#transition)
@@ -189,6 +191,130 @@ form.setSuccessCheck(fn)   // 自訂成功判斷，預設 res.status === '1' || 
 
 ---
 
+### Table
+
+資料表元件，支援 AJAX 載入、分頁、排序、搜尋，適用任何容器（不限 `<table>`）。
+
+```js
+import Table from './src/components/table.js'
+
+const table = new Table('#my-table')
+table.on('beforeFetch', (params) => {
+  // 可直接修改 params（傳參考）
+  params.keyword = params.search
+  delete params.search
+})
+table.on('render', (el, data, index) => {
+  // 每列渲染後呼叫，可修改 DOM
+})
+```
+
+#### 模式
+
+| `data-mode` | 說明 |
+|---|---|
+| `server`（預設） | 每次操作重新打 API |
+| `client` | 載入一次，前端處理分頁 / 排序 / 搜尋 |
+
+#### HTML 屬性
+
+放在容器上：
+
+| 屬性 | 說明 | 預設 |
+|---|---|---|
+| `data-action` | API 網址 | — |
+| `data-mode` | `server` / `client` | `server` |
+| `data-limit` | 每頁筆數 | `10` |
+| `data-param-page` | 自訂 page 參數名稱 | `page` |
+| `data-param-limit` | 自訂 limit 參數名稱 | `limit` |
+| `data-param-sort` | 自訂 sort 參數名稱 | `sort` |
+| `data-param-order` | 自訂 order 參數名稱 | `order` |
+| `data-param-search` | 自訂 search 參數名稱 | `search` |
+
+#### 子元素
+
+| 選擇器 | 說明 |
+|---|---|
+| `[data-body]` | 資料列容器，每次渲染會清空後重建 |
+| `<template>` | 每列的模板，使用 `${key}` 替換資料 |
+| `[data-empty]` | 無資料時顯示 |
+| `[data-pagination]` | 分頁按鈕容器 |
+| `[data-search]` | 搜尋輸入框 |
+| `[data-per-page]` | 每頁筆數下拉選單 |
+| `[data-sort]` | 排序欄位（`data-sort="name"` 指定欄位名稱） |
+
+#### HTML 範例
+
+```html
+<div id="my-table" data-action="/api/users" data-mode="server" data-limit="10">
+
+  <input data-search placeholder="搜尋..." />
+  <select data-per-page>
+    <option value="10">10</option>
+    <option value="25">25</option>
+  </select>
+
+  <table>
+    <thead>
+      <tr>
+        <th data-sort="name">姓名</th>
+        <th data-sort="email">Email</th>
+      </tr>
+    </thead>
+    <tbody data-body></tbody>
+  </table>
+
+  <template>
+    <tr>
+      <td>${name}</td>
+      <td>${email}</td>
+    </tr>
+  </template>
+
+  <p data-empty>暫無資料</p>
+  <div data-pagination></div>
+</div>
+```
+
+#### API Response 格式
+
+```json
+{
+  "status": true,
+  "results": {
+    "list": [...],
+    "meta": { "results": 100, "limit": 10, "total": 10, "page": 1 }
+  }
+}
+```
+
+#### 事件
+
+```js
+table.on('beforeFetch', (params) => {
+  // 可直接修改 params 物件，影響送出的查詢參數
+})
+
+table.on('afterFetch', (result) => { })
+
+table.on('render', (el, data, index) => {
+  // 每列渲染後，可修改 DOM
+})
+
+table.on('done', (result) => { })
+table.on('error', (err) => { })
+```
+
+#### 方法
+
+```js
+table.fetch()        // 載入（可帶額外參數）
+table.reload()       // 重新載入目前頁
+table.setPage(3)     // 跳至指定頁碼
+```
+
+---
+
 ### Dialog
 
 統一對話框介面，預設使用 SweetAlert2，可替換底層套件。
@@ -292,6 +418,91 @@ const results = await q.run()
 | `append(fn)` | 加入任務 |
 | `run()` | 依序執行，回傳 `Promise<any[]>` |
 | `clear()` | 清空所有任務 |
+
+---
+
+### Sortable
+
+拖曳排序工具，基於 SortableJS（CDN 自動載入），支援 AJAX 回寫順序。
+
+```js
+import Sortable from './src/utils/sortable.js'
+
+const s = new Sortable('#my-list')
+
+s.on('sort', (items, payload) => {
+  // items: [{ id, sort, el }, ...]
+  // payload.data 預設已設好，可直接修改
+
+  // 改成只送 ID 陣列
+  payload.data = items.map(i => i.id)
+
+  // return false → 取消 AJAX，不打 API
+})
+
+s.on('done', (response) => { })
+s.on('error', (err) => { })
+```
+
+#### HTML 屬性
+
+| 屬性 | 說明 | 預設 |
+|---|---|---|
+| `data-action` | 排序 API 網址 | — |
+| `data-handle` | 拖曳把手選擇器（如 `.drag-handle`） | — |
+| `data-group` | SortableJS group 名稱（跨列表拖曳） | — |
+| `data-id-key` | payload 中 id 的欄位名稱 | `id` |
+| `data-sort-key` | payload 中排序值的欄位名稱 | `sort` |
+
+#### HTML 範例
+
+```html
+<ul id="my-list"
+    data-action="/api/items/sort"
+    data-handle=".drag-handle">
+  <li data-id="1"><span class="drag-handle">☰</span> Item 1</li>
+  <li data-id="2"><span class="drag-handle">☰</span> Item 2</li>
+  <li data-id="3"><span class="drag-handle">☰</span> Item 3</li>
+</ul>
+```
+
+#### payload.data 預設格式
+
+```json
+[
+  { "id": "1", "sort": 1 },
+  { "id": "2", "sort": 2 }
+]
+```
+
+欄位名稱可透過 `data-id-key` / `data-sort-key` 自訂：
+
+```html
+<!-- payload.data 變成 [{ item_id: '1', position: 1 }, ...] -->
+<ul data-id-key="item_id" data-sort-key="position" ...>
+```
+
+#### 事件
+
+```js
+s.on('sort', (items, payload) => {
+  // items  — 拖曳後的完整順序 [{ id, sort, el }]
+  // payload.data — 預設 API payload，可直接修改
+  // return false → 取消，不打 API
+})
+
+s.on('done', (response) => { })   // API 成功
+s.on('error', (err) => { })       // API 失敗
+```
+
+#### 方法
+
+```js
+s.enable()     // 啟用拖曳
+s.disable()    // 停用拖曳
+s.destroy()    // 銷毀實例
+s.getItems()   // 取得目前順序 [{ id, sort, el }]
+```
 
 ---
 
