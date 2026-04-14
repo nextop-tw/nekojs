@@ -17,6 +17,8 @@
   - [Ajax](#ajax)
   - [Queue](#queue)
   - [Mask](#mask)
+  - [Loading](#loading)
+  - [Transition](#transition)
 
 ---
 
@@ -305,4 +307,87 @@ mask.hide()
   <!-- 自訂 loading 樣式 -->
   <div data-mask class="my-spinner">載入中...</div>
 </div>
+```
+
+---
+
+### Loading
+
+全頁或容器級 loading 畫面，支援多組自訂 HTML。
+
+```js
+import Loading from './src/utils/loading.js'
+
+// 全頁（不帶參數）
+const loading = new Loading()
+
+// 全頁，指定名稱
+const loading = new Loading(null, 'a')
+
+// 容器
+const loading = new Loading('#my-form')
+
+// 容器，指定名稱
+const loading = new Loading('#my-form', 'a')
+
+loading.show()
+loading.hide()
+```
+
+有 `[data-loading]` / `[data-loading="name"]` 元素時使用自訂 HTML，否則自動產生 spinner。
+
+```html
+<!-- 全頁，多組自訂 -->
+<body>
+  <div data-loading="a"><img src="loading.gif" /></div>
+  <div data-loading="b"><img src="loading2.gif" /></div>
+</body>
+
+<!-- 容器自訂 -->
+<div id="my-form">
+  <div data-loading>載入中...</div>
+</div>
+```
+
+---
+
+### Transition
+
+頁面轉場，自動攔截內部連結與 Form 跳轉，支援 fade 與 loading screen 兩種模式。
+
+```js
+import Transition from './src/utils/transition.js'
+
+// fade 淡出淡入（預設）
+const transition = new Transition()
+
+// loading screen
+const transition = new Transition({ type: 'loading' })
+
+// loading screen + 自訂畫面
+const transition = new Transition({ type: 'loading', loading: 'page' })
+```
+
+| 選項 | 說明 | 預設 |
+|---|---|---|
+| `type` | `'fade'` 或 `'loading'` | `'fade'` |
+| `loading` | 對應 `[data-loading="name"]` | — |
+| `links` | 是否攔截 `<a>` 連結 | `true` |
+| `duration` | 動畫時間（ms） | `300` |
+
+**自動排除不攔截的連結：**
+外部連結、`target="_blank"`、`download`、同頁錨點
+
+**程式跳轉：**
+```js
+transition.go('/dashboard')
+```
+
+**自訂 loading HTML：**
+```html
+<body>
+  <div data-loading="page">
+    <img src="loading.gif" />
+  </div>
+</body>
 ```
