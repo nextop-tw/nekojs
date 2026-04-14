@@ -19,6 +19,7 @@
   - [Mask](#mask)
   - [Loading](#loading)
   - [Transition](#transition)
+  - [URL](#url)
 
 ---
 
@@ -390,4 +391,58 @@ transition.go('/dashboard')
     <img src="loading.gif" />
   </div>
 </body>
+```
+
+---
+
+### URL
+
+繼承原生 `URL`，加入批次操作 query 參數與跳轉方法。
+
+```js
+import NekoURL from './src/utils/url.js'
+
+// 不帶參數 → 使用目前頁面 URL
+const url = new NekoURL()
+
+// 相對或絕對路徑
+const url = new NekoURL('/search')
+const url = new NekoURL('https://example.com/page')
+```
+
+#### 方法（可串接）
+
+| 方法 | 說明 |
+|---|---|
+| `setParams(obj)` | 批次設定 query 參數 |
+| `removeParams(...keys)` | 批次移除 query 參數 |
+| `clearParams()` | 清空所有 query 參數 |
+| `go()` | 跳轉，整合 Transition 轉場 |
+
+```js
+// 跳轉並帶參數
+new NekoURL('/search')
+  .setParams({ keyword: 'hello', page: 1 })
+  .go()
+// → /search?keyword=hello&page=1
+
+// 目前頁面清空參數後重新帶
+new NekoURL()
+  .clearParams()
+  .setParams({ page: 2 })
+  .go()
+
+// 移除特定參數
+new NekoURL()
+  .removeParams('token', 'debug')
+  .go()
+```
+
+原生 `URL` 的所有屬性與方法仍可使用：
+
+```js
+const url = new NekoURL('/search?page=1')
+url.searchParams.get('page')   // '1'
+url.pathname                   // '/search'
+url.toString()                 // 'https://mysite.com/search?page=1'
 ```
