@@ -20,6 +20,12 @@
   - [Loading](#loading)
   - [Transition](#transition)
   - [URL](#url)
+- [Prototypes](#prototypes)
+  - [String](#string)
+  - [Array](#array)
+  - [Number](#number)
+  - [Element](#element)
+  - [FormData](#formdata)
 
 ---
 
@@ -445,4 +451,115 @@ const url = new NekoURL('/search?page=1')
 url.searchParams.get('page')   // '1'
 url.pathname                   // '/search'
 url.toString()                 // 'https://mysite.com/search?page=1'
+```
+
+---
+
+## Prototypes
+
+副作用 import，引入後自動擴充原生物件，不需要接收回傳值。
+
+```js
+import './src/prototypes/string.js'
+import './src/prototypes/array.js'
+import './src/prototypes/number.js'
+import './src/prototypes/element.js'
+import './src/prototypes/formdata.js'
+```
+
+---
+
+### String
+
+| 方法 | 說明 | 範例 |
+|---|---|---|
+| `format(params)` | 替換 `{key}` 佔位符 | `'hi {name}'.format({ name: 'Jo' })` → `'hi Jo'` |
+| `toJSON(default)` | 安全 JSON.parse，失敗回傳預設值 | `'{"a":1}'.toJSON()` → `{ a: 1 }` |
+| `toNumber(default)` | 安全 Number()，失敗回傳預設值 | `'42'.toNumber(0)` → `42` |
+| `ucfirst()` | 首字大寫 | `'hello'.ucfirst()` → `'Hello'` |
+
+```js
+'hello {name}, age {age}'.format({ name: 'John', age: 30 })  // 'hello John, age 30'
+'not json'.toJSON('fallback')  // 'fallback'
+'abc'.toNumber(0)              // 0
+'world'.ucfirst()              // 'World'
+```
+
+---
+
+### Array
+
+| 方法 | 說明 |
+|---|---|
+| `shuffle()` | 隨機排列，回傳新陣列，不修改原陣列 |
+
+```js
+[1, 2, 3, 4, 5].shuffle()  // [3, 1, 5, 2, 4]（隨機）
+```
+
+---
+
+### Number
+
+| 方法 | 說明 |
+|---|---|
+| `between(min, max, inclusive?)` | 判斷數字是否在範圍內，預設包含邊界 |
+
+```js
+(5).between(1, 10)         // true
+(10).between(1, 10)        // true（含邊界）
+(10).between(1, 10, false) // false（不含邊界）
+```
+
+---
+
+### Element
+
+| 方法 | 說明 |
+|---|---|
+| `fill(source, attr?)` | 用物件或 FormData 填入欄位，預設以 `[name]` 對應 |
+| `toFormData(attr?)` | 容器內欄位轉成 FormData |
+| `toObject(attr?)` | 容器內欄位轉成物件 |
+
+```js
+// 填入資料
+document.querySelector('#my-form').fill({
+  name: 'John',
+  role: 'admin',
+})
+
+// 讀取資料
+const fd  = document.querySelector('#my-form').toFormData()
+const obj = document.querySelector('#my-form').toObject()
+// → { name: 'John', role: 'admin' }
+```
+
+支援 checkbox、radio、select multiple、textarea。
+
+---
+
+### FormData
+
+| 方法 | 說明 |
+|---|---|
+| `FormData.fromObject(obj)` | 物件轉 FormData，支援巢狀結構 |
+| `fd.fromObject(obj)` | 將物件資料加入現有 FormData |
+| `fd.toObject()` | FormData 轉物件，支援巢狀結構 |
+| `FormData.isFormData(val)` | 判斷是否為 FormData 實例 |
+
+```js
+// 物件轉 FormData（巢狀）
+const fd = FormData.fromObject({
+  user: { name: 'John', age: 30 },
+  tags: ['a', 'b'],
+})
+// → user[name]=John, user[age]=30, tags[0]=a, tags[1]=b
+
+// FormData 轉物件
+fd.toObject()
+// → { user: { name: 'John', age: '30' }, tags: { 0: 'a', 1: 'b' } }
+
+// 判斷
+FormData.isFormData(fd)   // true
+FormData.isFormData({})   // false
 ```
