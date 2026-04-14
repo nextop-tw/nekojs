@@ -1,29 +1,34 @@
 /**
  * Loading
- * 顯示 loading 畫面，支援全頁與容器兩種模式
+ * 顯示 loading 畫面，支援全頁與容器兩種模式，可指定名稱對應多組自訂 HTML
  *
  * - 不帶參數 → 全頁遮罩
  * - 帶容器參數 → 容器遮罩
- * - 有 [data-loading] 元素 → 使用自訂 HTML
- * - 無 [data-loading] → 自動產生 spinner
+ * - 帶名稱參數 → 使用 [data-loading="name"] 的自訂 HTML
+ * - 無對應元素 → 自動產生 spinner
  *
  * @example
- * // 全頁
  * import Loading from './src/utils/loading.js'
+ *
+ * // 全頁
  * const loading = new Loading()
- * loading.show()
- * loading.hide()
+ *
+ * // 全頁，指定名稱
+ * const loading = new Loading(null, 'a')
  *
  * // 容器
  * const loading = new Loading('#my-form')
+ *
+ * // 容器，指定名稱
+ * const loading = new Loading('#my-form', 'a')
+ *
  * loading.show()
  * loading.hide()
  *
- * // 自訂 HTML（全頁）
+ * // 自訂 HTML（全頁，多組）
  * <body>
- *   <div data-loading>
- *     <img src="loading.gif" />
- *   </div>
+ *   <div data-loading="a"><img src="loading.gif" /></div>
+ *   <div data-loading="b"><img src="loading2.gif" /></div>
  * </body>
  *
  * // 自訂 HTML（容器）
@@ -47,17 +52,21 @@ export default class Loading {
   #fullPage = false;
 
   /**
-   * @param {HTMLElement|string} [container] 不帶參數為全頁模式
+   * @param {HTMLElement|string|null} [container] 不帶參數或 null 為全頁模式
+   * @param {string} [name] 對應 [data-loading="name"] 的自訂 HTML
    */
-  constructor(container) {
+  constructor(container, name) {
     this.#fullPage = container == null;
 
     const root = this.#fullPage
       ? document.body
       : (typeof container === 'string' ? document.querySelector(container) : container);
 
-    // 有自訂 [data-loading] 就直接使用
-    const existing = root.querySelector(':scope > [data-loading]');
+    // 有自訂 [data-loading] / [data-loading="name"] 就直接使用
+    const selector = name
+      ? `:scope > [data-loading="${name}"]`
+      : ':scope > [data-loading]';
+    const existing = root.querySelector(selector);
     if (existing) {
       this.#el = existing;
       return;
