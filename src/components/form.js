@@ -35,7 +35,7 @@ export default class Form extends EventsMixin() {
   #container = null;
   #form      = null;
   #mask      = null;
-  #successCheck = (res) => res?.status === '1' || res?.success === true;
+  #successCheck = (res) => res?.status === true;
 
   constructor(container) {
     super();
