@@ -14,6 +14,7 @@
   - [Form](#form)
   - [Table](#table)
   - [Rows](#rows)
+  - [Modal](#modal)
   - [Dialog](#dialog)
 - [Utils](#utils)
   - [Ajax](#ajax)
@@ -387,6 +388,90 @@ rows.getRows()    // 所有列元素陣列
     </div>
   </template>
 </div>
+```
+
+---
+
+### Modal
+
+對話視窗元件，純 DOM，無需 Bootstrap / jQuery。
+
+```js
+import Modal from './src/components/modal.js'
+
+const modal = new Modal('#my-modal')
+
+modal.on('open', (params) => {
+  // 用 params 填入表單欄位
+  modal.el.querySelector('[name="id"]').value = params.id
+})
+
+modal.on('close', () => { })
+
+modal.open({ id: 1, name: 'John' })
+modal.close()
+modal.toggle()
+```
+
+#### HTML 結構
+
+```html
+<div id="my-modal" data-modal-dialog>
+  <div data-modal-backdrop></div>
+  <div data-modal-content>
+    <button data-modal-close type="button">&times;</button>
+    <form>
+      <input name="name" />
+    </form>
+  </div>
+</div>
+```
+
+#### 觸發按鈕（自動綁定）
+
+```html
+<!-- data-modal 指向目標，data-params 傳入 JSON 資料 -->
+<button data-modal="#my-modal" data-params='{"id":1,"name":"John"}'>編輯</button>
+```
+
+引入 `modal.js` 後自動在 `document` 監聽點擊，支援動態新增的觸發元素。
+
+#### 狀態 CSS
+
+開啟時在 dialog 元素加上 `data-open` 屬性：
+
+```css
+[data-modal-dialog]            { display: none; }
+[data-modal-dialog][data-open] { display: flex; position: fixed; inset: 0; }
+
+[data-modal-backdrop] { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+[data-modal-content]  { position: relative; background: #fff; border-radius: 8px; padding: 24px; }
+```
+
+#### 關閉方式
+
+| 方式 | 說明 |
+|---|---|
+| `modal.close()` | 程式呼叫 |
+| `[data-modal-close]` | 點擊關閉按鈕 |
+| `[data-modal-backdrop]` | 點擊背景遮罩 |
+| `ESC` | 鍵盤 |
+
+#### 方法 / 屬性
+
+```js
+modal.open(params)   // 開啟，params 傳給 open 事件
+modal.close()        // 關閉
+modal.toggle()       // 切換
+modal.isOpen         // boolean
+modal.el             // dialog DOM 元素
+```
+
+#### 靜態方法
+
+```js
+// 取得已建立的實例（singleton per selector）
+const modal = Modal.getInstance('#my-modal')
 ```
 
 ---
