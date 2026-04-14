@@ -239,8 +239,14 @@ export default class Form extends EventsMixin() {
     const next = this.#container.dataset.next || this.#form.dataset.next;
     if (!next) return;
     if (next === 'reload') { location.reload(); return; }
-    location.href = response
+
+    const url = response
       ? next.replace(/\{(\w+)\}/g, (_, key) => response.result?.[key] ?? '')
       : next;
+
+    // 發出 neko:navigate 事件，讓 Transition 攔截；若無人攔截則直接跳轉
+    const event = new CustomEvent('neko:navigate', { detail: { url }, cancelable: true });
+    document.dispatchEvent(event);
+    if (!event.defaultPrevented) location.href = url;
   }
 }
