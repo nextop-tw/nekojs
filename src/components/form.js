@@ -5,6 +5,15 @@
  * 事件流程：
  * 點送出 → confirm比對 → validate(欄位) → submit(可取消) → AJAX → done(可攔截) → success / fail
  *
+ * 通知方式（data-notify）：
+ * - toast（預設）：輕量通知，自動消失
+ * - alert：對話框，需使用者點確定
+ *
+ * 成功後轉址：
+ * - 無 data-success：直接跳
+ * - data-success + toast：toast 消失後跳
+ * - data-success + alert：點確定後跳
+ *
  * @example
  * import Form from './src/components/form.js'
  *
@@ -20,13 +29,12 @@ import EventsMixin from '../core/events.js';
 import Queue from '../utils/queue.js';
 import ajax from '../utils/ajax.js';
 import dialog from './dialog.js';
+import Mask from '../utils/mask.js';
 
 export default class Form extends EventsMixin() {
   #container = null;
   #form      = null;
   #mask      = null;
-  #successEl = null;
-  #failEl    = null;
   #successCheck = (res) => res?.status === '1' || res?.success === true;
 
   constructor(container) {
@@ -39,8 +47,7 @@ export default class Form extends EventsMixin() {
       ? this.#container
       : this.#container.querySelector('form');
 
-    this.#initMask();
-    this.#initMessages();
+    this.#mask = new Mask(this.#container);
     this.#bindSubmit();
     this.#bindAutoChange();
   }
@@ -66,38 +73,6 @@ export default class Form extends EventsMixin() {
   }
 
   // ── 初始化 ──────────────────────────────────────────
-
-  #initMask() {
-    this.#mask = this.#container.querySelector('[data-mask]');
-    if (!this.#mask) {
-      if (!document.querySelector('#neko-spin')) {
-        const style = document.createElement('style');
-        style.id = 'neko-spin';
-        style.textContent = '@keyframes neko-spin{to{transform:rotate(360deg)}}';
-        document.head.appendChild(style);
-      }
-      this.#container.style.position = 'relative';
-      const mask = document.createElement('div');
-      mask.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,0.75);z-index:10;';
-      mask.innerHTML = '<div style="width:2rem;height:2rem;border:3px solid #ddd;border-top-color:#555;border-radius:50%;animation:neko-spin 0.8s linear infinite"></div>';
-      this.#container.appendChild(mask);
-      this.#mask = mask;
-    }
-  }
-
-  #initMessages() {
-    this.#successEl = this.#container.querySelector('[data-message="success"]');
-    this.#failEl    = this.#container.querySelector('[data-message="fail"]');
-
-    [this.#successEl, this.#failEl].forEach((el) => {
-      if (!el) return;
-      el.style.cursor = 'pointer';
-      el.addEventListener('click', () => {
-        el.style.display = 'none';
-        this.#nextTo();
-      });
-    });
-  }
 
   #bindSubmit() {
     if (!this.#form) return;
@@ -145,14 +120,14 @@ export default class Form extends EventsMixin() {
     const action = this.#container.dataset.action || this.#form.action || location.href;
     const method = (this.#container.dataset.method || this.#form.method || 'post').toLowerCase();
 
-    this.#showMask();
+    this.#mask.show();
     try {
       const response = await ajax[method](action, formData);
       await this.#handleResponse(response);
     } catch (err) {
-      this.#hideMask();
+      this.#mask.hide();
       await this.emit('fail', { error: err });
-      await dialog.error(err.message || '發生錯誤');
+      this.#notify('error', err.message || '發生錯誤');
     }
   }
 
@@ -201,7 +176,7 @@ export default class Form extends EventsMixin() {
   // ── 回應處理 ─────────────────────────────────────────
 
   async #handleResponse(response) {
-    this.#hideMask();
+    this.#mask.hide();
 
     const ok = await this.emit('done', response);
     if (ok === false) return;
@@ -214,34 +189,51 @@ export default class Form extends EventsMixin() {
   }
 
   async #handleSuccess(response) {
-    if (this.#failEl) this.#failEl.style.display = 'none';
-
     await this.emit('success', response);
-    this.#nextTo(response);
 
-    if (this.#successEl) {
-      this.#successEl.style.display = '';
-      const timeout = parseInt(this.#successEl.dataset.timeout) || 0;
-      if (timeout > 0) setTimeout(() => { this.#successEl.style.display = 'none'; }, timeout);
-    } else {
-      const message = this.#container.dataset.success || this.#form.dataset.success;
-      if (message) await dialog.success(message);
+    const message = this.#container.dataset.success || this.#form.dataset.success;
+
+    if (!message) {
+      this.#nextTo(response);
+      return;
     }
+
+    await this.#notify('success', message);
+    this.#nextTo(response);
   }
 
   async #handleFail(response) {
-    if (this.#successEl) this.#successEl.style.display = 'none';
-
     await this.emit('fail', response);
-
-    if (this.#failEl) {
-      const msgEl = this.#failEl.querySelector('[data-message]');
-      if (msgEl) msgEl.innerHTML = response.message || '';
-      this.#failEl.style.display = '';
-    } else {
-      await dialog.error(response.message || '發生錯誤');
-    }
+    this.#notify('error', response.message || '發生錯誤');
   }
+
+  // ── 通知 ─────────────────────────────────────────────
+
+  /**
+   * 依 data-notify 顯示通知
+   * toast（預設）：顯示後 resolve，供 await 等待消失
+   * alert：等使用者點確定後 resolve
+   * @param {'success'|'error'} type
+   * @param {string} message
+   * @returns {Promise<void>}
+   */
+  #notify(type, message) {
+    const notify = this.#container.dataset.notify ?? 'toast';
+
+    if (notify === 'alert') {
+      return type === 'success'
+        ? dialog.success(message)
+        : dialog.error(message);
+    }
+
+    // toast：等 toast 關閉後 resolve
+    return new Promise((resolve) => {
+      const fn = type === 'success' ? dialog.toast.success : dialog.toast.error;
+      fn(message, { onClosed: resolve });
+    });
+  }
+
+  // ── 轉址 ─────────────────────────────────────────────
 
   #nextTo(response = null) {
     const next = this.#container.dataset.next || this.#form.dataset.next;
@@ -251,9 +243,4 @@ export default class Form extends EventsMixin() {
       ? next.replace(/\{(\w+)\}/g, (_, key) => response.result?.[key] ?? '')
       : next;
   }
-
-  // ── Mask ─────────────────────────────────────────────
-
-  #showMask() { this.#mask.style.display = 'flex'; }
-  #hideMask()  { this.#mask.style.display = 'none'; }
 }
