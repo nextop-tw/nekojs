@@ -1,0 +1,308 @@
+# NekoJS
+
+輕量的前端工具庫，以純 ES Module 組成，無需打包工具。
+
+---
+
+## 目錄
+
+- [安裝](#安裝)
+- [Custom Elements](#custom-elements)
+  - [neko-el](#neko-el)
+  - [neko-vue3](#neko-vue3)
+- [Components](#components)
+  - [Form](#form)
+  - [Dialog](#dialog)
+- [Utils](#utils)
+  - [Ajax](#ajax)
+  - [Queue](#queue)
+  - [Mask](#mask)
+
+---
+
+## 安裝
+
+無需安裝，直接用 ES Module 引入：
+
+```html
+<script type="module" src="src/elements/neko.js"></script>
+```
+
+---
+
+## Custom Elements
+
+### neko-el
+
+動態載入指定模組並初始化到元素上，不需要寫任何 JS。
+
+```html
+<script type="module" src="src/elements/neko.js"></script>
+
+<neko-el data-import="src/components/form.js">
+  <form action="/api/save" data-ajax="1">
+    <input name="title" required />
+    <button type="submit">送出</button>
+  </form>
+</neko-el>
+```
+
+| 屬性 | 說明 |
+|---|---|
+| `data-import` | 要載入的模組路徑（必填） |
+
+---
+
+### neko-vue3
+
+與 `neko-el` 相同，但內部 HTML 會被當作 Vue 3 template，自動提供響應式狀態。
+
+Vue 3 從 CDN 自動載入，無需額外安裝。
+
+```html
+<script type="module" src="src/elements/neko-vue3.js"></script>
+
+<neko-vue3 data-import="src/components/form.js">
+  <form action="/api/save" data-ajax="1">
+    <input name="title" required />
+    <button :disabled="loading">
+      {{ loading ? '送出中...' : '送出' }}
+    </button>
+    <p v-if="fail" style="color:red">{{ message }}</p>
+    <p v-if="success" style="color:green">送出成功！</p>
+  </form>
+</neko-vue3>
+```
+
+**自動提供的響應式變數：**
+
+| 變數 | 型別 | 說明 |
+|---|---|---|
+| `loading` | `boolean` | AJAX 送出中 |
+| `success` | `boolean` | 送出成功 |
+| `fail` | `boolean` | 送出失敗 |
+| `message` | `string` | 失敗訊息 |
+| `data` | `object` | 成功回應資料 |
+
+---
+
+## Components
+
+### Form
+
+表單處理元件，支援 AJAX 送出、欄位驗證、成功/失敗通知、轉址。
+
+```js
+import Form from './src/components/form.js'
+
+const form = new Form('#my-form')
+form.on('success', (res) => { console.log(res) })
+form.on('fail', (res) => { console.log(res) })
+```
+
+#### HTML 屬性
+
+放在容器或 `<form>` 上：
+
+| 屬性 | 說明 | 預設 |
+|---|---|---|
+| `data-action` | 送出的 API 網址 | `form.action` |
+| `data-method` | HTTP 方法 | `post` |
+| `data-ajax` | 是否 AJAX 送出（`1` / `0`） | `1` |
+| `data-notify` | 通知方式（`toast` / `alert`） | `toast` |
+| `data-success` | 成功通知訊息 | — |
+| `data-next` | 成功後轉址（`reload` 表示重新整理） | — |
+
+#### 轉址行為
+
+| `data-success` | `data-next` | `data-notify` | 行為 |
+|---|---|---|---|
+| 無 | 有 | — | 直接跳轉 |
+| 有 | 有 | `toast`（預設） | toast 消失後跳轉 |
+| 有 | 有 | `alert` | 點確定後跳轉 |
+| 有 | 無 | — | 只顯示通知 |
+
+`data-next` 支援 response 變數替換：
+
+```html
+data-next="/order/{id}"
+<!-- 成功後跳至 /order/123，{id} 取自 response.result.id -->
+```
+
+#### 事件
+
+```js
+form.on('validate', (input) => {
+  // 自訂欄位驗證，return false 中止送出
+})
+
+form.on('submit', async (formData) => {
+  // 送出前攔截，return false 取消
+})
+
+form.on('done', (response) => {
+  // 收到回應後攔截，return false 不繼續處理
+})
+
+form.on('success', (response) => { })
+form.on('fail', (response) => { })
+```
+
+#### 方法
+
+```js
+form.submit()              // 程式觸發送出
+form.reset()               // 重設表單
+form.setSuccessCheck(fn)   // 自訂成功判斷，預設 res.status === '1' || res.success === true
+```
+
+#### 欄位驗證
+
+使用原生 HTML 驗證屬性：
+
+```html
+<input name="email" type="email" required />
+<input name="age" type="number" min="18" />
+```
+
+`data-confirm` — 比對兩個欄位是否相同：
+
+```html
+<input name="password" type="password" />
+<input name="confirm" data-confirm="password" data-error="密碼不一致" />
+```
+
+`data-change="1"` — 欄位變更時自動送出：
+
+```html
+<select name="category" data-change="1"></select>
+```
+
+---
+
+### Dialog
+
+統一對話框介面，預設使用 SweetAlert2，可替換底層套件。
+
+```js
+import dialog from './src/components/dialog.js'
+
+dialog.success('儲存成功')
+dialog.error('發生錯誤')
+dialog.warning('注意！')
+dialog.info('提示訊息')
+dialog.alert('一般提示')
+
+// 確認對話框
+const ok = await dialog.confirm('確定刪除？')
+if (ok) { ... }
+
+// Toast 通知（自動消失）
+dialog.toast('已更新')
+dialog.toast.success('成功')
+dialog.toast.error('失敗')
+dialog.toast.info('提示')
+
+// notify 為 toast 的 alias
+dialog.notify('已更新')
+```
+
+#### 替換底層套件
+
+```js
+dialog.setAdapter({
+  show(options)    { ... },  // alert / success / error / warning / info
+  confirm(options) { ... },  // 回傳 Promise<boolean>
+  toast(options)   { ... },  // toast 通知
+})
+```
+
+---
+
+## Utils
+
+### Ajax
+
+HTTP 請求工具，基於 `fetch`，支援事件攔截。
+
+```js
+import ajax from './src/utils/ajax.js'
+
+ajax.get('/api/data')
+ajax.post('/api/save', { title: 'hello' })
+ajax.put('/api/item/1', { title: 'updated' })
+ajax.delete('/api/item/1')
+```
+
+#### 設定
+
+```js
+ajax.setBaseURL('https://api.example.com')
+ajax.setHeaders({ 'X-Token': 'abc123' })
+```
+
+#### 事件
+
+```js
+ajax.on('beforeRequest', ({ method, url, config }) => {
+  // return false 取消請求
+})
+
+ajax.on('afterRequest', ({ method, url, result }) => { })
+
+ajax.on('error', (error) => {
+  // error.status — HTTP 狀態碼
+})
+```
+
+---
+
+### Queue
+
+依序執行一組 function，支援 async，任一步驟 return false 或 reject 即中止。
+
+```js
+import Queue from './src/utils/queue.js'
+
+const q = new Queue()
+
+q.append(() => validate())
+q.append(async () => {
+  const ok = await confirm('確定？')
+  if (!ok) return false  // 中止
+})
+q.append(() => fetch('/api/save'))
+
+const results = await q.run()
+```
+
+#### 方法
+
+| 方法 | 說明 |
+|---|---|
+| `append(fn)` | 加入任務 |
+| `run()` | 依序執行，回傳 `Promise<any[]>` |
+| `clear()` | 清空所有任務 |
+
+---
+
+### Mask
+
+在容器上顯示半透明遮罩與 loading spinner。
+
+```js
+import Mask from './src/utils/mask.js'
+
+const mask = new Mask('#my-container')
+mask.show()
+mask.hide()
+```
+
+若容器內已有 `[data-mask]` 元素，會直接使用該元素而不自動建立。
+
+```html
+<div id="my-container">
+  <!-- 自訂 loading 樣式 -->
+  <div data-mask class="my-spinner">載入中...</div>
+</div>
+```
