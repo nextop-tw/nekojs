@@ -55,5 +55,6 @@ neko.register('ajax', ajaxInstance)
 - `src/prototypes/element.js` — Element.fill / toFormData / toObject
 - `src/prototypes/formdata.js` — FormData.fromObject / toObject / isFormData
 
-### 待辦
-- `src/components/rows.js` — 動態新增 / 刪除列（可與 Sortable 整合）
+- `src/components/rows.js` — Rows 動態新增 / 刪除列（template 渲染、欄位自動命名、計數）
+- `src/utils/timer.js` — Timer 倒數計時（tick / stop / pause / resume，format 格式化）
+- `src/utils/uploader.js` — Uploader 檔案上傳（點擊 / 拖曳、圖片預覽、即時 AJAX、preload）

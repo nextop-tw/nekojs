@@ -13,11 +13,14 @@
 - [Components](#components)
   - [Form](#form)
   - [Table](#table)
+  - [Rows](#rows)
   - [Dialog](#dialog)
 - [Utils](#utils)
   - [Ajax](#ajax)
   - [Queue](#queue)
+  - [Timer](#timer)
   - [Sortable](#sortable)
+  - [Uploader](#uploader)
   - [Mask](#mask)
   - [Loading](#loading)
   - [Transition](#transition)
@@ -316,6 +319,77 @@ table.setPage(3)     // 跳至指定頁碼
 
 ---
 
+### Rows
+
+動態新增 / 刪除列元件，適合標籤清單、明細項目等可變長度欄位。
+
+```js
+import Rows from './src/components/rows.js'
+
+const rows = new Rows('#my-rows')
+
+rows.on('append', (data) => {
+  // 新增前，return false 取消
+})
+
+rows.on('remove', (el, data) => {
+  // 刪除前，return false 取消
+})
+
+rows.on('render', (el, data) => {
+  // 列渲染後，可修改 DOM
+})
+
+// 批次載入
+rows.load([
+  { title: 'Item A', value: '1' },
+  { title: 'Item B', value: '2' },
+])
+
+// 程式新增
+rows.append({ title: 'Item C', value: '3' })
+
+rows.clear()      // 清空
+rows.count        // 目前列數
+rows.getRows()    // 所有列元素陣列
+```
+
+#### HTML 屬性 / 子元素
+
+| 屬性 / 選擇器 | 說明 |
+|---|---|
+| `[data-body]` | 列容器 |
+| `<template>` | 每列模板，使用 `${key}` 替換資料 |
+| `[data-append]` | 新增按鈕；若為 `<input>` 則按 Enter 新增，搭配 `data-key` 指定填入欄位名稱 |
+| `[data-remove]` | 刪除按鈕（放在 template 內） |
+| `[data-rank]` | 顯示序號（1 開始），每次變動自動更新 |
+| `[data-counter]` | 顯示總列數 |
+| `[data-name="items[{index}][title]"]` | 欄位自動命名，`{index}` 自動替換為 0-based 索引 |
+
+#### HTML 範例
+
+```html
+<div id="my-rows">
+  <button data-append type="button">新增</button>
+  <!-- 或 input enter 新增 -->
+  <!-- <input data-append data-key="title" placeholder="輸入後按 Enter" /> -->
+
+  <span>共 <b data-counter>0</b> 筆</span>
+
+  <div data-body></div>
+
+  <template>
+    <div data-row>
+      <span data-rank></span>
+      <input data-name="items[{index}][title]" value="${title}" />
+      <button data-remove type="button">刪除</button>
+    </div>
+  </template>
+</div>
+```
+
+---
+
 ### Dialog
 
 統一對話框介面，預設使用 SweetAlert2，可替換底層套件。
@@ -422,6 +496,69 @@ const results = await q.run()
 
 ---
 
+### Timer
+
+倒數計時工具，支援暫停 / 恢復 / 循環，適用 OTP 倒數、送出冷卻等情境。
+
+```js
+import Timer from './src/utils/timer.js'
+
+const timer = new Timer(60)  // 60 秒倒數
+
+timer.on('tick', (sec) => {
+  btn.textContent = `重新發送 (${sec})`
+})
+
+timer.on('stop', () => {
+  btn.disabled = false
+  btn.textContent = '重新發送'
+})
+
+timer.start()
+```
+
+#### 建構子
+
+```js
+new Timer(seconds, { interval, loop })
+```
+
+| 參數 | 說明 | 預設 |
+|---|---|---|
+| `seconds` | 初始秒數 | `0` |
+| `interval` | 每次 tick 間隔（ms） | `1000` |
+| `loop` | 結束後自動重新開始 | `false` |
+
+#### 方法
+
+```js
+timer.start(60)      // 開始（可傳入新秒數）
+timer.pause()        // 暫停
+timer.resume()       // 繼續
+timer.stop()         // 停止並重設
+timer.format('{mm}:{ss}')  // 格式化，→ '01:00'
+```
+
+支援 `{hh}` `{mm}` `{ss}`（補零）與 `{h}` `{m}` `{s}`（不補零）。
+
+#### 屬性
+
+```js
+timer.current   // 目前剩餘秒數
+timer.running   // 是否計時中
+```
+
+#### 事件
+
+```js
+timer.on('tick', (sec) => { })   // 每次 tick
+timer.on('stop', () => { })      // 時間到
+timer.on('pause', (sec) => { })  // 暫停
+timer.on('resume', (sec) => { }) // 繼續
+```
+
+---
+
 ### Sortable
 
 拖曳排序工具，基於 SortableJS（CDN 自動載入），支援 AJAX 回寫順序。
@@ -503,6 +640,83 @@ s.enable()     // 啟用拖曳
 s.disable()    // 停用拖曳
 s.destroy()    // 銷毀實例
 s.getItems()   // 取得目前順序 [{ id, sort, el }]
+```
+
+---
+
+### Uploader
+
+檔案上傳工具，支援點擊選取、拖曳上傳、圖片預覽、即時 AJAX 上傳。
+
+```js
+import Uploader from './src/utils/uploader.js'
+
+const up = new Uploader('#my-uploader')
+
+up.on('done', (response, el) => {
+  // response.results.url — 已上傳檔案資訊
+})
+
+up.on('remove', (el, file) => {
+  // return false → 取消刪除
+})
+
+up.on('error', (err, el) => { })
+```
+
+#### HTML 屬性
+
+| 屬性 | 說明 | 預設 |
+|---|---|---|
+| `data-action` | 上傳 API 網址 | — |
+| `data-name` | hidden input 的 name（送出表單用） | `file` |
+| `data-max` | 最多上傳幾個 | 無限制 |
+| `data-accept` | 檔案類型（如 `image/*`） | — |
+| `data-preload` | 預載 JSON（`[{ id, src, name }]`） | — |
+
+#### 子元素
+
+| 選擇器 | 說明 |
+|---|---|
+| `[data-trigger]` | 點擊或拖曳區，超過 `data-max` 自動隱藏 |
+| `[data-body]` | 已上傳列表容器 |
+| `<template>` | 每列模板（選用，不提供則使用預設樣式） |
+| `[data-preview]` | `<img>` 預覽圖（放在 template 內） |
+| `[data-filename]` | 顯示檔名（放在 template 內） |
+| `[data-hidden]` | hidden input，存放上傳後的 ID / path |
+| `[data-remove]` | 刪除按鈕（放在 template 內） |
+
+#### HTML 範例
+
+```html
+<div id="my-uploader"
+     data-action="/api/upload"
+     data-name="photos[]"
+     data-max="5"
+     data-accept="image/*">
+
+  <div data-trigger>
+    <p>點擊或拖曳上傳圖片</p>
+  </div>
+
+  <div data-body></div>
+
+  <template>
+    <div data-row>
+      <img data-preview style="width:80px;height:80px;object-fit:cover" />
+      <span data-filename></span>
+      <input data-hidden type="hidden" />
+      <button data-remove type="button">&times;</button>
+    </div>
+  </template>
+</div>
+```
+
+#### 方法
+
+```js
+up.count    // 目前已上傳列數
+up.clear()  // 清空所有列
 ```
 
 ---
