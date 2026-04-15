@@ -1,9 +1,9 @@
 /**
- * NekoJS Bundle Entry
+ * NekoJS App Entry
  * 一次引入所有 prototypes 和 custom elements
  *
  * @example
- * <script type="module" src="${NEKO_CDN}/neko-bundle.js"></script>
+ * <script type="module" src="${NEKO_CDN}/neko-app.js"></script>
  */
 
 // Prototypes
