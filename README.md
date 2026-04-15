@@ -14,12 +14,14 @@
   - [Form](#form)
   - [Table](#table)
   - [Rows](#rows)
+  - [Tree](#tree)
   - [Modal](#modal)
   - [Dialog](#dialog)
 - [Utils](#utils)
   - [Ajax](#ajax)
   - [Queue](#queue)
   - [Timer](#timer)
+  - [TreeNodes](#treenodes)
   - [Sortable](#sortable)
   - [Uploader](#uploader)
   - [Mask](#mask)
@@ -388,6 +390,127 @@ rows.getRows()    // 所有列元素陣列
     </div>
   </template>
 </div>
+```
+
+---
+
+### Tree
+
+樹狀結構 UI 元件，從 API 或資料渲染，支援 Drop 拖移、current 標記、breadcrumb。
+
+```js
+import Tree from './src/components/tree.js'
+
+const tree = new Tree('#my-tree')
+
+tree.on('click', (node, el) => {
+  // return false → 阻止跳轉
+})
+
+tree.on('drop', (el, node, payload) => {
+  // 拖曳放入節點
+})
+
+tree.on('done', (list) => { })
+
+tree.load()   // 從 data-action 打 API 載入
+
+// 手動帶資料
+tree.render([
+  { id: 1, parent_id: 0, name: '根' },
+  { id: 2, parent_id: 1, name: '子 A' },
+])
+
+tree.current(2)              // 設定當前節點，自動加 is-current class
+tree.breadcrumb()            // [根, 子 A]（由根到當前節點）
+tree.isLeaf(2)               // true
+tree.children(1)             // [{ id: 2, ... }]
+tree.node(2)                 // { id: 2, parent_id: 1, name: '子 A' }
+tree.nodeEl(2)               // DOM 元素
+```
+
+#### HTML 屬性
+
+| 屬性 | 說明 | 預設 |
+|---|---|---|
+| `data-action` | API 網址 | — |
+| `data-node-key` | 節點 ID 欄位名稱 | `id` |
+| `data-parent-key` | 父節點 ID 欄位名稱 | `parent_id` |
+| `data-drop` | 是否啟用 Drop 拖移（`true`） | — |
+
+#### Template（3 種）
+
+| `data-template` | 說明 |
+|---|---|
+| `root` | 根容器，需含 `[data-body="children"]` |
+| `node` | 有子節點，需含 `[data-node]` + `[data-body="children"]` |
+| `leaf` | 葉節點，需含 `[data-node]` |
+
+均使用 `${key}` 替換節點資料欄位。
+
+#### HTML 範例
+
+```html
+<div id="my-tree" data-action="/api/categories" data-drop="true">
+  <div data-body></div>
+
+  <template data-template="root">
+    <ul data-body="children"></ul>
+  </template>
+
+  <template data-template="node">
+    <li data-node data-id="${id}">
+      <a href="/c/${id}">${name}</a>
+      <ul data-body="children"></ul>
+    </li>
+  </template>
+
+  <template data-template="leaf">
+    <li data-node data-id="${id}">
+      <a href="/c/${id}">${name}</a>
+    </li>
+  </template>
+</div>
+```
+
+#### 事件
+
+```js
+tree.on('node.ready', (el, node) => { })    // 節點 DOM 就緒
+tree.on('click', (node, el) => { })         // 點擊節點，return false 阻止跳轉
+tree.on('drop.over', (el, node) => { })     // 拖曳經過節點，return false 標記禁止
+tree.on('drop', (el, node, payload) => { }) // 放入節點
+tree.on('drop.cleanup', () => { })          // drop 後清理
+tree.on('done', (list) => { })              // load() 完成
+```
+
+---
+
+### TreeNodes
+
+純資料結構工具，處理平坦陣列 ↔ 樹狀結構轉換，可獨立使用。
+
+```js
+import TreeNodes from './src/utils/tree-nodes.js'
+
+const nodes = new TreeNodes({ nodeKey: 'id', parentKey: 'parent_id' })
+
+nodes.load([
+  { id: 1, parent_id: 0, name: '根' },
+  { id: 2, parent_id: 1, name: '子 A' },
+  { id: 3, parent_id: 1, name: '子 B' },
+  { id: 4, parent_id: 2, name: '孫 A' },
+])
+
+nodes.toTree()
+// [{ id: 1, children: [{ id: 2, children: [{ id: 4 }] }, { id: 3 }] }]
+
+nodes.get(2)           // { id: 2, parent_id: 1, name: '子 A' }
+nodes.ancestors(4)     // [根, 子 A, 孫 A]（由根到自身）
+nodes.descendants(1)   // [子 A, 孫 A, 子 B]（所有子孫）
+nodes.children(1)      // [子 A, 子 B]（直接子節點）
+nodes.isLeaf(4)        // true
+nodes.size             // 4
 ```
 
 ---
