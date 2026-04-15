@@ -8,7 +8,7 @@
  * - 無對應元素 → 自動產生 spinner
  *
  * @example
- * import Loading from './src/utils/loading.js'
+ * import Loading from './utils/loading.js'
  *
  * // 全頁
  * const loading = new Loading()

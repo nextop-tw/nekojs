@@ -25,7 +25,7 @@
  * </template>
  *
  * @example
- * import Table from './src/components/table.js'
+ * import Table from './components/table.js'
  *
  * const table = new Table('#my-table')
  * table.on('beforeFetch', (params) => {

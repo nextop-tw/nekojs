@@ -17,7 +17,7 @@
  * [data-modal-dialog][data-open]{ display: flex  }
  *
  * @example
- * import Modal from './src/components/modal.js'
+ * import Modal from './components/modal.js'
  *
  * const modal = new Modal('#my-modal')
  *

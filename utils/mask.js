@@ -3,7 +3,7 @@
  * 在容器上顯示半透明遮罩與 spinner
  *
  * @example
- * import Mask from './src/utils/mask.js'
+ * import Mask from './utils/mask.js'
  *
  * const mask = new Mask('#my-form')
  * mask.show()

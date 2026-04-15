@@ -3,7 +3,7 @@
  * 瀏覽器 / 裝置偵測工具
  *
  * @example
- * import browser from './src/utils/browser.js'
+ * import browser from './utils/browser.js'
  *
  * browser.isMobile    // true / false
  * browser.isIOS       // true / false

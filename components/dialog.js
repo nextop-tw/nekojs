@@ -4,7 +4,7 @@
  * 可透過 setAdapter() 抽換底層套件
  *
  * @example
- * import dialog from './src/components/dialog.js'
+ * import dialog from './components/dialog.js'
  *
  * dialog.success('儲存成功')
  * dialog.confirm('確定刪除？').then((ok) => { ... })

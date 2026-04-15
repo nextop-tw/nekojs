@@ -45,7 +45,7 @@
 無需安裝，直接用 ES Module 引入：
 
 ```html
-<script type="module" src="src/elements/neko.js"></script>
+<script type="module" src="elements/neko.js"></script>
 ```
 
 ---
@@ -57,9 +57,9 @@
 動態載入指定模組並初始化到元素上，不需要寫任何 JS。
 
 ```html
-<script type="module" src="src/elements/neko.js"></script>
+<script type="module" src="elements/neko.js"></script>
 
-<neko-el data-import="src/components/form.js">
+<neko-el data-import="components/form.js">
   <form action="/api/save" data-ajax="1">
     <input name="title" required />
     <button type="submit">送出</button>
@@ -80,9 +80,9 @@
 Vue 3 從 CDN 自動載入，無需額外安裝。
 
 ```html
-<script type="module" src="src/elements/neko-vue3.js"></script>
+<script type="module" src="elements/neko-vue3.js"></script>
 
-<neko-vue3 data-import="src/components/form.js">
+<neko-vue3 data-import="components/form.js">
   <form action="/api/save" data-ajax="1">
     <input name="title" required />
     <button :disabled="loading">
@@ -113,7 +113,7 @@ Vue 3 從 CDN 自動載入，無需額外安裝。
 表單處理元件，支援 AJAX 送出、欄位驗證、成功/失敗通知、轉址。
 
 ```js
-import Form from './src/components/form.js'
+import Form from './components/form.js'
 
 const form = new Form('#my-form')
 form.on('success', (res) => { console.log(res) })
@@ -205,7 +205,7 @@ form.setSuccessCheck(fn)   // 自訂成功判斷，預設 res.status === '1' || 
 資料表元件，支援 AJAX 載入、分頁、排序、搜尋，適用任何容器（不限 `<table>`）。
 
 ```js
-import Table from './src/components/table.js'
+import Table from './components/table.js'
 
 const table = new Table('#my-table')
 table.on('beforeFetch', (params) => {
@@ -329,7 +329,7 @@ table.setPage(3)     // 跳至指定頁碼
 動態新增 / 刪除列元件，適合標籤清單、明細項目等可變長度欄位。
 
 ```js
-import Rows from './src/components/rows.js'
+import Rows from './components/rows.js'
 
 const rows = new Rows('#my-rows')
 
@@ -400,7 +400,7 @@ rows.getRows()    // 所有列元素陣列
 樹狀結構 UI 元件，從 API 或資料渲染，支援 Drop 拖移、current 標記、breadcrumb。
 
 ```js
-import Tree from './src/components/tree.js'
+import Tree from './components/tree.js'
 
 const tree = new Tree('#my-tree')
 
@@ -492,7 +492,7 @@ tree.on('done', (list) => { })              // load() 完成
 純資料結構工具，處理平坦陣列 ↔ 樹狀結構轉換，可獨立使用。
 
 ```js
-import TreeNodes from './src/utils/tree-nodes.js'
+import TreeNodes from './utils/tree-nodes.js'
 
 const nodes = new TreeNodes({ nodeKey: 'id', parentKey: 'parent_id' })
 
@@ -521,7 +521,7 @@ nodes.size             // 4
 頁籤切換元件，純 DOM，無依賴。
 
 ```js
-import Tabs from './src/components/tabs.js'
+import Tabs from './components/tabs.js'
 
 const tabs = new Tabs('#my-tabs')
 
@@ -568,7 +568,7 @@ tabs.active           // 目前頁籤名稱
 對話視窗元件，純 DOM，無需 Bootstrap / jQuery。
 
 ```js
-import Modal from './src/components/modal.js'
+import Modal from './components/modal.js'
 
 const modal = new Modal('#my-modal')
 
@@ -652,7 +652,7 @@ const modal = Modal.getInstance('#my-modal')
 統一對話框介面，預設使用 SweetAlert2，可替換底層套件。
 
 ```js
-import dialog from './src/components/dialog.js'
+import dialog from './components/dialog.js'
 
 dialog.success('儲存成功')
 dialog.error('發生錯誤')
@@ -693,7 +693,7 @@ dialog.setAdapter({
 HTTP 請求工具，基於 `fetch`，支援事件攔截。
 
 ```js
-import ajax from './src/utils/ajax.js'
+import ajax from './utils/ajax.js'
 
 ajax.get('/api/data')
 ajax.post('/api/save', { title: 'hello' })
@@ -729,7 +729,7 @@ ajax.on('error', (error) => {
 依序執行一組 function，支援 async，任一步驟 return false 或 reject 即中止。
 
 ```js
-import Queue from './src/utils/queue.js'
+import Queue from './utils/queue.js'
 
 const q = new Queue()
 
@@ -758,7 +758,7 @@ const results = await q.run()
 倒數計時工具，支援暫停 / 恢復 / 循環，適用 OTP 倒數、送出冷卻等情境。
 
 ```js
-import Timer from './src/utils/timer.js'
+import Timer from './utils/timer.js'
 
 const timer = new Timer(60)  // 60 秒倒數
 
@@ -821,7 +821,7 @@ timer.on('resume', (sec) => { }) // 繼續
 拖曳排序工具，基於 SortableJS（CDN 自動載入），支援 AJAX 回寫順序。
 
 ```js
-import Sortable from './src/utils/sortable.js'
+import Sortable from './utils/sortable.js'
 
 const s = new Sortable('#my-list')
 
@@ -906,7 +906,7 @@ s.getItems()   // 取得目前順序 [{ id, sort, el }]
 檔案上傳工具，支援點擊選取、拖曳上傳、圖片預覽、即時 AJAX 上傳。
 
 ```js
-import Uploader from './src/utils/uploader.js'
+import Uploader from './utils/uploader.js'
 
 const up = new Uploader('#my-uploader')
 
@@ -983,7 +983,7 @@ up.clear()  // 清空所有列
 在容器上顯示半透明遮罩與 loading spinner。
 
 ```js
-import Mask from './src/utils/mask.js'
+import Mask from './utils/mask.js'
 
 const mask = new Mask('#my-container')
 mask.show()
@@ -1006,7 +1006,7 @@ mask.hide()
 全頁或容器級 loading 畫面，支援多組自訂 HTML。
 
 ```js
-import Loading from './src/utils/loading.js'
+import Loading from './utils/loading.js'
 
 // 全頁（不帶參數）
 const loading = new Loading()
@@ -1046,7 +1046,7 @@ loading.hide()
 頁面轉場，自動攔截內部連結與 Form 跳轉，支援 fade 與 loading screen 兩種模式。
 
 ```js
-import Transition from './src/utils/transition.js'
+import Transition from './utils/transition.js'
 
 // fade 淡出淡入（預設）
 const transition = new Transition()
@@ -1089,7 +1089,7 @@ transition.go('/dashboard')
 繼承原生 `URL`，加入批次操作 query 參數與跳轉方法。
 
 ```js
-import NekoURL from './src/utils/url.js'
+import NekoURL from './utils/url.js'
 
 // 不帶參數 → 使用目前頁面 URL
 const url = new NekoURL()
@@ -1143,7 +1143,7 @@ url.toString()                 // 'https://mysite.com/search?page=1'
 瀏覽器與裝置偵測工具，以 `navigator.userAgent` 為基礎。
 
 ```js
-import browser from './src/utils/browser.js'
+import browser from './utils/browser.js'
 
 browser.isMobile    // true / false（手機）
 browser.isTablet    // true / false（平板）
@@ -1178,7 +1178,7 @@ if (browser.name === 'safari') {
 與 Uploader 的拖曳不同：Uploader 是拖檔案上傳，Drop 是拖 DOM / 資料落點觸發業務邏輯（如看板卡片移欄、拖曳分類）。
 
 ```js
-import Drop from './src/utils/drop.js'
+import Drop from './utils/drop.js'
 
 const drop = new Drop('#kanban')
 
@@ -1243,11 +1243,11 @@ el.addEventListener('dragstart', (e) => {
 副作用 import，引入後自動擴充原生物件，不需要接收回傳值。
 
 ```js
-import './src/prototypes/string.js'
-import './src/prototypes/array.js'
-import './src/prototypes/number.js'
-import './src/prototypes/element.js'
-import './src/prototypes/formdata.js'
+import './prototypes/string.js'
+import './prototypes/array.js'
+import './prototypes/number.js'
+import './prototypes/element.js'
+import './prototypes/formdata.js'
 ```
 
 ---

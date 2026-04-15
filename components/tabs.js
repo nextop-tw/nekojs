@@ -5,7 +5,7 @@
  * 狀態：切換時在 tab / panel 上加 is-active class
  *
  * @example
- * import Tabs from './src/components/tabs.js'
+ * import Tabs from './components/tabs.js'
  *
  * const tabs = new Tabs('#my-tabs')
  *

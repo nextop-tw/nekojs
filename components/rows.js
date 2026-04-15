@@ -9,7 +9,7 @@
  * 欄位命名：data-name="items[{index}][title]" → name="items[0][title]"
  *
  * @example
- * import Rows from './src/components/rows.js'
+ * import Rows from './components/rows.js'
  *
  * const rows = new Rows('#my-rows')
  * rows.on('render', (el, data) => { ... })

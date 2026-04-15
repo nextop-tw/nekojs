@@ -4,7 +4,7 @@
  * 載入後自動調整高度，並持續監聽內容變化（ResizeObserver）
  *
  * @example
- * import Frame from './src/utils/frame.js'
+ * import Frame from './utils/frame.js'
  *
  * const frame = new Frame('#my-iframe')
  * frame.on('resize', (height) => {

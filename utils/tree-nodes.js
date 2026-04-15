@@ -4,7 +4,7 @@
  * 可獨立使用，也可搭配 Tree 元件
  *
  * @example
- * import TreeNodes from './src/utils/tree-nodes.js'
+ * import TreeNodes from './utils/tree-nodes.js'
  *
  * const nodes = new TreeNodes()
  * nodes.load([

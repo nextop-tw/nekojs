@@ -10,7 +10,7 @@
  * 自動排除：外部連結、_blank、download、錨點
  *
  * @example
- * import Transition from './src/utils/transition.js'
+ * import Transition from './utils/transition.js'
  *
  * // 預設（fade）
  * const transition = new Transition()

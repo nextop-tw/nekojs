@@ -18,10 +18,10 @@ class Neko extends EventsMixin() {
    * @returns {this}
    *
    * @example
-   * neko.alias('ajax', 'src/modules/ajax.js')
+   * neko.alias('ajax', 'utils/ajax.js')
    * neko.alias({
-   *   ajax: 'src/modules/ajax.js',
-   *   form: 'src/components/form.js',
+   *   ajax: 'utils/ajax.js',
+   *   form: 'components/form.js',
    * })
    */
   alias(name, path) {

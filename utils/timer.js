@@ -3,7 +3,7 @@
  * 倒數計時工具，支援暫停 / 恢復 / 循環，適用 OTP 倒數、送出冷卻等情境
  *
  * @example
- * import Timer from './src/utils/timer.js'
+ * import Timer from './utils/timer.js'
  *
  * const timer = new Timer(60)   // 60 秒倒數
  *

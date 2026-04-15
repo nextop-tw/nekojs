@@ -10,7 +10,7 @@
  * - go() — 跳轉，整合 Transition（dispatch neko:navigate）
  *
  * @example
- * import NekoURL from './src/utils/url.js'
+ * import NekoURL from './utils/url.js'
  *
  * const url = new NekoURL('/search')
  * url.setParams({ keyword: 'hello', page: 2 }).go()

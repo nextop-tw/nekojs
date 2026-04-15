@@ -15,7 +15,7 @@
  * - data-success + alert：點確定後跳
  *
  * @example
- * import Form from './src/components/form.js'
+ * import Form from './components/form.js'
  *
  * const form = new Form('#my-form')
  * form.on('validate', (input) => { ... })

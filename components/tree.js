@@ -9,7 +9,7 @@
  * 均使用 ${key} 替換資料欄位
  *
  * @example
- * import Tree from './src/components/tree.js'
+ * import Tree from './components/tree.js'
  *
  * const tree = new Tree('#my-tree')
  *

@@ -3,7 +3,7 @@
  * 透過 neko.use('ajax') 載入
  *
  * @example
- * neko.alias('ajax', 'src/modules/ajax.js')
+ * neko.alias('ajax', 'utils/ajax.js')
  * neko.use('ajax').then((_ajax) => {
  *   _ajax.get('/api/data').then(console.log)
  * })
