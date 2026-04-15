@@ -1,23 +1,15 @@
 /**
  * NekoJS Vue 3 Plugin
- * 一次註冊所有 directive
+ *
+ * 主要用法請使用 <neko-vue3 data-import="..."> Custom Element，
+ * 它會自動提供響應式狀態（loading / success / fail / message / data）。
  *
  * @example
- * import { createApp } from 'vue'
- * import NekoVue from './src/vue3/index.js'
- *
- * const app = createApp(App)
- * app.use(NekoVue)
+ * <neko-vue3 data-import="components/form.js">
+ *   <form action="/api/save" data-ajax="1">
+ *     <button :disabled="loading">{{ loading ? '送出中...' : '送出' }}</button>
+ *     <p v-if="success">送出成功！</p>
+ *     <p v-if="fail">{{ message }}</p>
+ *   </form>
+ * </neko-vue3>
  */
-
-import formDirective from './directives/form.js';
-import otpDirective  from './directives/otp.js';
-
-const NekoVue = {
-  install(app) {
-    app.directive('neko-form', formDirective);
-    app.directive('neko-otp',  otpDirective);
-  },
-};
-
-export default NekoVue;
