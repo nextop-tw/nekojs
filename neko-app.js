@@ -1,6 +1,6 @@
 /**
  * NekoJS App Entry
- * 一次引入所有 prototypes 和 custom elements
+ * 一次引入所有 prototypes、custom elements，並暴露 neko 到 window
  *
  * @example
  * <script type="module" src="${NEKO_CDN}/neko-app.js"></script>
@@ -16,3 +16,7 @@ import './prototypes/formdata.js';
 // Custom Elements
 import './elements/neko.js';
 import './elements/neko-vue3.js';
+
+// 暴露 neko 到 window，讓普通 <script> 也能使用
+import neko from './neko.js';
+window.neko = neko;

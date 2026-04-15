@@ -8,10 +8,11 @@ import loader from './core/loader.js';
 import browser from './utils/browser.js';
 
 // 路徑命名空間，可用 @name/path 引用
+const _src = document.currentScript?.src || import.meta?.url || '';
 const paths = {
-  neko:    new URL('./',  import.meta.url).href,         // neko.js 所在目錄
-  cdn:     new URL(import.meta.url).origin + '/',        // CDN 根目錄
-  origin:  location.origin + '/',                        // 網站根目錄
+  neko:    new URL('./',  _src).href,         // neko.js 所在目錄
+  cdn:     new URL(_src).origin + '/',        // CDN 根目錄
+  origin:  location.origin + '/',             // 網站根目錄
 };
 
 class Neko extends EventsMixin() {
