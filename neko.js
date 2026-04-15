@@ -9,9 +9,9 @@ import browser from './utils/browser.js';
 
 // 路徑命名空間，可用 @name/path 引用
 const paths = {
-  current: new URL('./',   import.meta.url).href,  // neko.js 所在目錄
-  libs:    new URL('../',  import.meta.url).href,  // neko.js 上一層目錄
-  origin:  location.origin + '/',                  // 網域根目錄
+  current: new URL('./',  import.meta.url).href,         // neko.js 所在目錄
+  cdn:     new URL(import.meta.url).origin + '/',        // CDN 根目錄
+  origin:  location.origin + '/',                        // 網站根目錄
 };
 
 class Neko extends EventsMixin() {
@@ -53,7 +53,7 @@ class Neko extends EventsMixin() {
       const slash = path.indexOf('/');
       const ns    = slash === -1 ? path.slice(1) : path.slice(1, slash);
       const rest  = slash === -1 ? '' : path.slice(slash + 1);
-      const base  = this.paths[ns] ?? paths.origin;
+      const base  = this.paths[ns] ?? paths.cdn;
       return base + rest;
     }
 
