@@ -15,6 +15,7 @@
   - [Table](#table)
   - [Rows](#rows)
   - [Tree](#tree)
+  - [Tabs](#tabs)
   - [Modal](#modal)
   - [Dialog](#dialog)
 - [Utils](#utils)
@@ -511,6 +512,53 @@ nodes.descendants(1)   // [子 A, 孫 A, 子 B]（所有子孫）
 nodes.children(1)      // [子 A, 子 B]（直接子節點）
 nodes.isLeaf(4)        // true
 nodes.size             // 4
+```
+
+---
+
+### Tabs
+
+頁籤切換元件，純 DOM，無依賴。
+
+```js
+import Tabs from './src/components/tabs.js'
+
+const tabs = new Tabs('#my-tabs')
+
+tabs.on('change', (name, panel) => {
+  // name  — 頁籤名稱
+  // panel — 對應的 panel DOM 元素
+})
+
+tabs.show('address')  // 程式切換
+tabs.active           // 目前頁籤名稱
+```
+
+#### HTML 範例
+
+```html
+<div id="my-tabs">
+  <!-- Tabs 導覽 -->
+  <button data-tab="info">基本資料</button>
+  <button data-tab="address">地址</button>
+  <button data-tab="orders">訂單</button>
+
+  <!-- Panels -->
+  <div data-panel="info">基本資料內容...</div>
+  <div data-panel="address">地址內容...</div>
+  <div data-panel="orders">訂單內容...</div>
+</div>
+```
+
+初始化時自動顯示第一個頁籤，或有 `is-active` class 的頁籤。
+
+#### CSS 配合
+
+```css
+[data-panel]          { display: none; }
+[data-panel].is-active{ display: block; }
+
+[data-tab].is-active  { font-weight: bold; border-bottom: 2px solid currentColor; }
 ```
 
 ---

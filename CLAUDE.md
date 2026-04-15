@@ -56,6 +56,7 @@ neko.register('ajax', ajaxInstance)
 - `src/prototypes/formdata.js` — FormData.fromObject / toObject / isFormData
 
 - `src/components/rows.js` — Rows 動態新增 / 刪除列（template 渲染、欄位自動命名、計數）
+- `src/components/tabs.js` — Tabs 頁籤切換（is-active class、show(name)、change 事件）
 - `src/components/modal.js` — Modal 對話視窗（純 DOM、data-modal 觸發、ESC / backdrop 關閉）
 - `src/components/tree.js` — Tree 樹狀 UI（3 template、Drop 整合、current / breadcrumb）
 - `src/utils/tree-nodes.js` — TreeNodes 樹狀資料結構（flat ↔ tree 轉換、ancestors / descendants）
