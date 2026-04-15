@@ -56,6 +56,7 @@ neko.register('ajax', ajaxInstance)
 - `prototypes/formdata.js` — FormData.fromObject / toObject / isFormData
 
 - `components/rows.js` — Rows 動態新增 / 刪除列（template 渲染、欄位自動命名、計數）
+- `components/otp.js` — OTP 驗證碼發送（Timer 倒數、data-send / data-timer、sent / ready 事件）
 - `components/tabs.js` — Tabs 頁籤切換（is-active class、show(name)、change 事件）
 - `components/modal.js` — Modal 對話視窗（純 DOM、data-modal 觸發、ESC / backdrop 關閉）
 - `components/tree.js` — Tree 樹狀 UI（3 template、Drop 整合、current / breadcrumb）

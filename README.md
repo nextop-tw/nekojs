@@ -14,6 +14,7 @@
   - [Form](#form)
   - [Table](#table)
   - [Rows](#rows)
+  - [OTP](#otp)
   - [Tree](#tree)
   - [Tabs](#tabs)
   - [Modal](#modal)
@@ -391,6 +392,68 @@ rows.getRows()    // 所有列元素陣列
     </div>
   </template>
 </div>
+```
+
+---
+
+### OTP
+
+一次性驗証碼元件，整合 Timer + ajax + dialog。
+
+```js
+import OTP from './components/otp.js'
+
+const otp = new OTP('#my-otp')
+
+otp.on('sent', (res) => {
+  // 發送成功，倒數開始
+})
+otp.on('tick', (sec) => { })
+otp.on('ready', () => {
+  // 倒數結束，可重新發送
+})
+otp.on('error', (res) => { })
+```
+
+#### HTML 屬性
+
+| 屬性 | 說明 | 預設 |
+|---|---|---|
+| `data-action` | 發送 API 網址 | — |
+| `data-seconds` | 倒數秒數 | `60` |
+
+#### 子元素
+
+| 選擇器 | 說明 |
+|---|---|
+| `[data-account]` | 帳號輸入框（找不到則自動取第一個 `<input>`） |
+| `[data-send]` | 發送按鈕，倒數中自動 disabled + `is-disabled` class |
+| `[data-timer]` | 倒數秒數顯示區（選用） |
+
+#### HTML 範例
+
+```html
+<div id="my-otp"
+     data-action="/api/otp/send"
+     data-seconds="60">
+
+  <input data-account type="email" placeholder="信箱" />
+
+  <button data-send type="button">
+    發送驗證碼 <span data-timer></span>
+  </button>
+
+  <input name="code" placeholder="驗證碼" />
+</div>
+```
+
+API 送出格式：`POST data-action` with `{ account }`
+
+#### 方法
+
+```js
+otp.counting    // 是否倒數中
+otp.start(30)   // 手動啟動倒數（不打 API）
 ```
 
 ---
