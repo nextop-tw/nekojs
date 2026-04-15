@@ -11,10 +11,12 @@
  */
 
 import formDirective from './directives/form.js';
+import otpDirective  from './directives/otp.js';
 
 const NekoVue = {
   install(app) {
     app.directive('neko-form', formDirective);
+    app.directive('neko-otp',  otpDirective);
   },
 };
 
