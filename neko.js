@@ -9,7 +9,7 @@ import browser from './utils/browser.js';
 
 // 路徑命名空間，可用 @name/path 引用
 const paths = {
-  current: new URL('./',  import.meta.url).href,         // neko.js 所在目錄
+  neko:    new URL('./',  import.meta.url).href,         // neko.js 所在目錄
   cdn:     new URL(import.meta.url).origin + '/',        // CDN 根目錄
   origin:  location.origin + '/',                        // 網站根目錄
 };
@@ -59,7 +59,7 @@ class Neko extends EventsMixin() {
 
     // 相對路徑 → 以 neko.js 所在目錄為基準
     if (!/^https?:|^\/\/|^\//.test(path)) {
-      return new URL(path, paths.current).href;
+      return new URL(path, paths.neko).href;
     }
 
     return path;
