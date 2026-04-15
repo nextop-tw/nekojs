@@ -7,8 +7,12 @@ import EventsMixin from './core/events.js';
 import loader from './core/loader.js';
 import browser from './utils/browser.js';
 
-// neko.js 所在目錄，作為 use() / alias() 相對路徑的基準
-const BASE_URL = new URL('./', import.meta.url).href;
+// 路徑命名空間，可用 @name/path 引用
+const paths = {
+  current: new URL('./',   import.meta.url).href,  // neko.js 所在目錄
+  libs:    new URL('../',  import.meta.url).href,  // neko.js 上一層目錄
+  origin:  location.origin + '/',                  // 網域根目錄
+};
 
 class Neko extends EventsMixin() {
   #modules = {};
@@ -42,11 +46,22 @@ class Neko extends EventsMixin() {
    * @returns {string}
    */
   #resolve(url) {
-    const path = this.#aliases[url] ?? url;
-    // 相對路徑 → 以 neko.js 所在目錄為基準轉成絕對 URL
-    if (!/^https?:|^\/\/|^\//.test(path)) {
-      return new URL(path, BASE_URL).href;
+    let path = this.#aliases[url] ?? url;
+
+    // @name/... → 展開命名空間
+    if (path.startsWith('@')) {
+      const slash = path.indexOf('/');
+      const ns    = slash === -1 ? path.slice(1) : path.slice(1, slash);
+      const rest  = slash === -1 ? '' : path.slice(slash + 1);
+      const base  = this.paths[ns] ?? paths.origin;
+      return base + rest;
     }
+
+    // 相對路徑 → 以 neko.js 所在目錄為基準
+    if (!/^https?:|^\/\/|^\//.test(path)) {
+      return new URL(path, paths.current).href;
+    }
+
     return path;
   }
 
@@ -113,6 +128,7 @@ class Neko extends EventsMixin() {
 }
 
 const neko = new Neko();
+neko.paths = paths;
 neko.register('browser', browser);
 
 export default neko;
