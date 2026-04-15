@@ -51,7 +51,7 @@ function setNested(obj, path, value) {
   return obj;
 }
 
-FormData.prototype.toObject = FormData.prototype.serialize = function () {
+FormData.prototype.toObject = function () {
   const result = {};
   for (const [key, value] of this.entries()) {
     setNested(result, key, value);

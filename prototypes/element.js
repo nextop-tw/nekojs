@@ -76,14 +76,14 @@ function applyFill(container, source, attr = '[name]') {
   }
 }
 
-Element.prototype.fill = Element.prototype.populate = function (source, attr = '[name]') {
+Element.prototype.fill = function (source, attr = '[name]') {
   applyFill(this, source, attr);
   return this;
 };
 
 // ── toFormData ───────────────────────────────────────────
 
-Element.prototype.toFormData = Element.prototype.formData = function (attr = '[name]') {
+Element.prototype.toFormData = function (attr = '[name]') {
   const attrSelector = attr.startsWith('[') ? attr : `[${attr}]`;
   const attrName = attrSelector.replace(/^\[|\]$/g, '');
 
