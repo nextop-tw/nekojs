@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "build": "esbuild neko-app.js --bundle --minify --format=iife --outfile=neko-app.min.js && esbuild neko-app.js --bundle --minify --format=esm --outfile=neko-app.esm.min.js",
+    "build": "esbuild neko-app.iife.js --bundle --minify --format=iife --outfile=neko-app.min.js && esbuild neko-app.js --bundle --minify --format=esm --outfile=neko-app.esm.min.js",
     "release": "npm run build && git add neko-app.min.js && git commit -m \"build: update neko-app.min.js\" --allow-empty && npm version patch && git push && git push --tags"
   },
   "keywords": [],

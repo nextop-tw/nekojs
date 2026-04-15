@@ -17,6 +17,3 @@ import './prototypes/formdata.js';
 import './elements/neko.js';
 import './elements/neko-vue3.js';
 
-// 暴露 neko 到 window，讓普通 <script> 也能使用
-import neko from './neko.js';
-window.neko = neko;
