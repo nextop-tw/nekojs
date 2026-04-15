@@ -7,6 +7,9 @@ import EventsMixin from './core/events.js';
 import loader from './core/loader.js';
 import browser from './utils/browser.js';
 
+// neko.js 所在目錄，作為 use() / alias() 相對路徑的基準
+const BASE_URL = new URL('./', import.meta.url).href;
+
 class Neko extends EventsMixin() {
   #modules = {};
   #aliases = {};
@@ -39,7 +42,12 @@ class Neko extends EventsMixin() {
    * @returns {string}
    */
   #resolve(url) {
-    return this.#aliases[url] ?? url;
+    const path = this.#aliases[url] ?? url;
+    // 相對路徑 → 以 neko.js 所在目錄為基準轉成絕對 URL
+    if (!/^https?:|^\/\/|^\//.test(path)) {
+      return new URL(path, BASE_URL).href;
+    }
+    return path;
   }
 
   /**
