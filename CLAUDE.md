@@ -65,3 +65,4 @@ neko.register('ajax', ajaxInstance)
 - `utils/timer.js` — Timer 倒數計時（tick / stop / pause / resume，format 格式化）
 - `utils/uploader.js` — Uploader 檔案上傳（點擊 / 拖曳、圖片預覽、即時 AJAX、preload）
 - `utils/drop.js` — Drop 拖放目標區（setFinder、node.over、drop + payload）
+- `components/toggle.js` — Toggle 開關元件（Bootstrap / Switchery adapter、data-action AJAX、change payload）
