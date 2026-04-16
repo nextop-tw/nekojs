@@ -1,0 +1,24 @@
+name: Sync to nextop-tw
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  sync-to-nextop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror Push to nextop-tw
+        run: |
+          # 這裡會讀取你在 Secrets 設定的 SYNC_TO_NEXTOP
+          REMOTE_URL="https://nextop-tw:${{ secrets.SYNC_TO_NEXTOP }}@github.com/nextop-tw/nekojs.git"
+          
+          git push --mirror "$REMOTE_URL"
