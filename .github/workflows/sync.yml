@@ -18,4 +18,4 @@ jobs:
 
       - name: Mirror Push to nextop-tw
         run: |
-          git push --mirror "https://x-access-token:${{ secrets.SYNC_TO_NEXTOP }}@github.com/nextop-tw/nekojs.git"
+          git push --mirror "https://x-access-token:${{secrets.SYNC_TO_NEXTOP}}@github.com/nextop-tw/nekojs.git"
