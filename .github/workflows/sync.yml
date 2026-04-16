@@ -18,5 +18,7 @@ jobs:
 
       - name: Mirror Push to nextop-tw
         run: |
-          REMOTE_URL="https://nextop-tw:${{ secrets.SYNC_TO_NEXTOP }}@github.com/nextop-tw/nekojs.git"
+          # 使用 x-access-token 配合你的 SYNC_TO_NEXTOP Token
+          REMOTE_URL="https://x-access-token:${{ secrets.SYNC_TO_NEXTOP }}@github.com/nextop-tw/nekojs.git"
+          
           git push --mirror "$REMOTE_URL"
