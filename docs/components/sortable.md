@@ -7,7 +7,7 @@
 ## 引入
 
 ```js
-import Sortable from '/path/to/nekojs/utils/sortable.js'
+import Sortable from '/path/to/nekojs/components/sortable.js'
 ```
 
 ---

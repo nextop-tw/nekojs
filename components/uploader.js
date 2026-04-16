@@ -7,7 +7,7 @@
  * 移除 → remove(el) → return false 取消 → 移除 DOM
  *
  * @example
- * import Uploader from './utils/uploader.js'
+ * import Uploader from './components/uploader.js'
  *
  * const up = new Uploader('#my-uploader')
  * up.on('done', (res, el) => {

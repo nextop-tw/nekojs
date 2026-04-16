@@ -10,7 +10,7 @@
  * 其中 id 取自子元素的 data-id，欄位名稱可透過 data-id-key / data-sort-key 自訂
  *
  * @example
- * import Sortable from './utils/sortable.js'
+ * import Sortable from './components/sortable.js'
  *
  * const s = new Sortable('#my-list')
  * s.on('sort', (items, payload) => {

@@ -9,7 +9,7 @@
 ## 引入
 
 ```js
-import Drop from '/path/to/nekojs/utils/drop.js'
+import Drop from '/path/to/nekojs/components/drop.js'
 ```
 
 ---

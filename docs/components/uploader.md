@@ -7,7 +7,7 @@
 ## 引入
 
 ```js
-import Uploader from '/path/to/nekojs/utils/uploader.js'
+import Uploader from '/path/to/nekojs/components/uploader.js'
 ```
 
 ---

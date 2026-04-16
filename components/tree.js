@@ -48,7 +48,7 @@
 
 import EventsMixin from '../core/events.js';
 import TreeNodes from '../utils/tree-nodes.js';
-import Drop from '../utils/drop.js';
+import Drop from './drop.js';
 import ajax from '../utils/ajax.js';
 
 export default class Tree extends EventsMixin() {

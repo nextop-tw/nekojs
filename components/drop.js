@@ -13,7 +13,7 @@
  * dataTransfer payload 格式：任意 JSON（由拖曳來源端寫入）
  *
  * @example
- * import Drop from './utils/drop.js'
+ * import Drop from './components/drop.js'
  *
  * const drop = new Drop('#kanban')
  *

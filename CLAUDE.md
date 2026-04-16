@@ -46,7 +46,6 @@ neko.register('ajax', ajaxInstance)
 - `elements/neko.js` — `<neko-el data-import="...">` 純 DOM Custom Element
 - `elements/neko-vue3.js` — `<neko-vue3 data-import="...">` Vue 3 響應式 Custom Element
 - `components/table.js` — Table 資料表元件（server/client 模式、分頁、排序、搜尋）
-- `utils/sortable.js` — Sortable 拖曳排序（SortableJS CDN、事件攔截、AJAX 回寫）
 - `utils/url.js` — NekoURL（繼承 URL，setParams / go）
 - `utils/browser.js` — 瀏覽器 / 裝置偵測（isMobile / isIOS / device / name）
 - `prototypes/string.js` — String.format / toJSON / toNumber / ucfirst
@@ -60,9 +59,10 @@ neko.register('ajax', ajaxInstance)
 - `components/tabs.js` — Tabs 頁籤切換（is-active class、show(name)、change 事件）
 - `components/modal.js` — Modal 對話視窗（純 DOM、data-modal 觸發、ESC / backdrop 關閉）
 - `components/tree.js` — Tree 樹狀 UI（3 template、Drop 整合、current / breadcrumb）
+- `components/sortable.js` — Sortable 拖曳排序（SortableJS CDN、事件攔截、AJAX 回寫）
+- `components/uploader.js` — Uploader 檔案上傳（點擊 / 拖曳、圖片預覽、即時 AJAX、preload）
+- `components/drop.js` — Drop 拖放目標區（setFinder、node.over、drop + payload）
+- `components/toggle.js` — Toggle 開關元件（Bootstrap / Switchery adapter、data-action AJAX、change payload）
 - `utils/tree-nodes.js` — TreeNodes 樹狀資料結構（flat ↔ tree 轉換、ancestors / descendants）
 - `utils/frame.js` — Frame 同源 iframe 自動撐高（ResizeObserver）
 - `utils/timer.js` — Timer 倒數計時（tick / stop / pause / resume，format 格式化）
-- `utils/uploader.js` — Uploader 檔案上傳（點擊 / 拖曳、圖片預覽、即時 AJAX、preload）
-- `utils/drop.js` — Drop 拖放目標區（setFinder、node.over、drop + payload）
-- `components/toggle.js` — Toggle 開關元件（Bootstrap / Switchery adapter、data-action AJAX、change payload）

@@ -884,7 +884,7 @@ timer.on('resume', (sec) => { }) // 繼續
 拖曳排序工具，基於 SortableJS（CDN 自動載入），支援 AJAX 回寫順序。
 
 ```js
-import Sortable from './utils/sortable.js'
+import Sortable from './components/sortable.js'
 
 const s = new Sortable('#my-list')
 
@@ -969,7 +969,7 @@ s.getItems()   // 取得目前順序 [{ id, sort, el }]
 檔案上傳工具，支援點擊選取、拖曳上傳、圖片預覽、即時 AJAX 上傳。
 
 ```js
-import Uploader from './utils/uploader.js'
+import Uploader from './components/uploader.js'
 
 const up = new Uploader('#my-uploader')
 
@@ -1241,7 +1241,7 @@ if (browser.name === 'safari') {
 與 Uploader 的拖曳不同：Uploader 是拖檔案上傳，Drop 是拖 DOM / 資料落點觸發業務邏輯（如看板卡片移欄、拖曳分類）。
 
 ```js
-import Drop from './utils/drop.js'
+import Drop from './components/drop.js'
 
 const drop = new Drop('#kanban')
 
